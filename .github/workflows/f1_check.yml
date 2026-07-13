@@ -1,9 +1,11 @@
-name: F1 Live Flag Watcher
+name: F1 Smart Alert
 on:
-  workflow_dispatch: # 오직 사용자가 수동으로 켤 때만 작동합니다.
+  schedule:
+    - cron: '*/5 * * * *' # 5분마다 실행 (경기가 없으면 바로 종료되므로 비용 걱정 없음)
+  workflow_dispatch:
 
 jobs:
-  live-watch:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
@@ -12,7 +14,7 @@ jobs:
         with: {python-version: '3.9'}
       - name: Install requests
         run: pip install requests
-      - name: Run Realtime Script
+      - name: Run Alert
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: python f1_alert.py
